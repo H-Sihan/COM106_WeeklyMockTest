@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>COM106 – SQL Mock Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Lora:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0d1b2a;
+    --navy2: #1b2d3f;
+    --teal: #1a7a8a;
+    --teal-light: #26a0b5;
+    --gold: #c9a84c;
+    --gold-light: #f0cc7a;
+    --white: #f4f1eb;
+    --grey: #8a9bb0;
+    --green: #2d7a5a;
+    --green-light: #3daa7c;
+    --red: #9b3030;
+    --card: #162230;
+    --border: rgba(255,255,255,0.08);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--navy);
+    color: var(--white);
+    font-family: 'Lora', Georgia, serif;
+    min-height: 100vh;
+  }
+
+  /* ── SCREENS ── */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* ── REGISTER SCREEN ── */
+  #screen-register {
+    min-height: 100vh;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(ellipse at 30% 40%, #1b3a4b 0%, var(--navy) 70%);
+  }
+  #screen-register.active { display: flex; }
+
+  .register-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--teal-light);
+    border-radius: 16px;
+    padding: 48px 40px;
+    max-width: 460px;
+    width: 90%;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+    animation: fadeUp 0.5s ease;
+  }
+
+  .logo-line {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: var(--teal-light);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .register-box h1 {
+    font-size: 28px;
+    color: var(--white);
+    margin-bottom: 6px;
+    line-height: 1.3;
+  }
+
+  .register-box p {
+    font-size: 14px;
+    color: var(--grey);
+    margin-bottom: 32px;
+  }
+
+  label {
+    display: block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--grey);
+    text-transform: uppercase;
+    margin-bottom: 7px;
+  }
+
+  input[type="text"] {
+    width: 100%;
+    padding: 13px 16px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 8px;
+    color: var(--white);
+    font-family: 'Lora', serif;
+    font-size: 15px;
+    margin-bottom: 20px;
+    outline: none;
+    transition: border 0.2s;
+  }
+  input[type="text"]:focus { border-color: var(--teal-light); }
+
+  .btn {
+    display: inline-block;
+    padding: 13px 28px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    transition: all 0.2s;
+  }
+  .btn-primary {
+    background: var(--teal);
+    color: #fff;
+    width: 100%;
+    text-align: center;
+  }
+  .btn-primary:hover { background: var(--teal-light); transform: translateY(-1px); }
+  .btn-ghost {
+    background: transparent;
+    color: var(--grey);
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+  .btn-ghost:hover { border-color: var(--teal-light); color: var(--teal-light); }
+  .btn-gold {
+    background: var(--gold);
+    color: var(--navy);
+  }
+  .btn-gold:hover { background: var(--gold-light); }
+  .btn-green {
+    background: var(--green);
+    color: #fff;
+  }
+  .btn-green:hover { background: var(--green-light); }
+
+  /* ── QUIZ SCREEN ── */
+  #screen-quiz { min-height: 100vh; }
+
+  .quiz-header {
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+
+  .quiz-header-left .course-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--teal-light);
+    text-transform: uppercase;
+  }
+
+  .quiz-header-left h2 {
+    font-size: 17px;
+    color: var(--white);
+  }
+
+  .student-badge {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--gold);
+    background: rgba(201,168,76,0.1);
+    border: 1px solid rgba(201,168,76,0.3);
+    padding: 6px 14px;
+    border-radius: 20px;
+  }
+
+  /* Progress */
+  .progress-bar-wrap {
+    background: rgba(255,255,255,0.06);
+    height: 4px;
+  }
+  .progress-bar-fill {
+    height: 4px;
+    background: linear-gradient(90deg, var(--teal), var(--teal-light));
+    transition: width 0.4s ease;
+  }
+
+  /* Question nav dots */
+  .q-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
+    padding: 20px 32px 0;
+    max-width: 860px;
+    margin: 0 auto;
+  }
+  .q-dot {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.15);
+    background: rgba(255,255,255,0.04);
+    color: var(--grey);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+  }
+  .q-dot:hover { border-color: var(--teal-light); color: var(--teal-light); }
+  .q-dot.active { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .q-dot.answered { background: rgba(45,122,90,0.3); border-color: var(--green-light); color: var(--green-light); }
+  .q-dot.answered.active { background: var(--green); border-color: var(--green); color: #fff; }
+
+  /* Question card */
+  .q-container {
+    max-width: 760px;
+    margin: 24px auto 40px;
+    padding: 0 20px;
+    animation: fadeUp 0.3s ease;
+  }
+
+  .q-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 16px 48px rgba(0,0,0,0.3);
+  }
+
+  .q-card-header {
+    padding: 14px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .q-card-header.single { background: #163040; border-bottom: 2px solid var(--teal); }
+  .q-card-header.multiple { background: #1c1f40; border-bottom: 2px solid #6c74d4; }
+
+  .q-category {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.7);
+  }
+
+  .q-number {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(255,255,255,0.5);
+  }
+
+  .q-body { padding: 28px 28px 24px; }
+
+  .q-text {
+    font-size: 18px;
+    line-height: 1.65;
+    color: var(--white);
+    margin-bottom: 24px;
+  }
+
+  .q-answer-area {
+    background: rgba(0,0,0,0.25);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    padding: 4px 8px;
+    margin-bottom: 18px;
+  }
+
+  .q-answer-area label {
+    padding: 10px 8px 4px;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--teal-light);
+  }
+
+  textarea {
+    width: 100%;
+    min-height: 110px;
+    background: transparent;
+    border: none;
+    color: var(--white);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    resize: vertical;
+    outline: none;
+    padding: 6px 8px 12px;
+    line-height: 1.7;
+  }
+
+  .q-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+
+  .hint-box {
+    background: rgba(201,168,76,0.08);
+    border: 1px solid rgba(201,168,76,0.25);
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin-bottom: 16px;
+    display: none;
+  }
+  .hint-box.visible { display: block; }
+  .hint-box .hint-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .hint-box p { font-size: 14px; color: #d4c080; line-height: 1.5; }
+
+  .answer-box {
+    background: rgba(45,122,90,0.1);
+    border: 1px solid rgba(61,170,124,0.3);
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin-bottom: 16px;
+    display: none;
+  }
+  .answer-box.visible { display: block; }
+  .answer-box .answer-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--green-light);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .answer-box pre {
+    background: #0c1a14;
+    border: 1px solid rgba(61,170,124,0.2);
+    border-radius: 8px;
+    padding: 16px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: #7de8bc;
+    white-space: pre-wrap;
+    line-height: 1.8;
+    overflow-x: auto;
+  }
+
+  .lock-note {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--grey);
+    padding: 10px 0 4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Score marking */
+  .mark-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-top: 1px solid var(--border);
+    margin-top: 10px;
+  }
+  .mark-row span {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--grey);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .mark-btn {
+    padding: 7px 18px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 600;
+    transition: all 0.15s;
+  }
+  .mark-correct { background: rgba(45,122,90,0.2); color: var(--green-light); border: 1px solid var(--green-light); }
+  .mark-correct.selected, .mark-correct:hover { background: var(--green); color: #fff; border-color: var(--green); }
+  .mark-wrong { background: rgba(155,48,48,0.15); color: #e07070; border: 1px solid #c05050; }
+  .mark-wrong.selected, .mark-wrong:hover { background: var(--red); color: #fff; border-color: var(--red); }
+
+  /* Q nav arrows */
+  .q-nav-arrows {
+    display: flex;
+    justify-content: space-between;
+    max-width: 760px;
+    margin: 0 auto 16px;
+    padding: 0 20px;
+  }
+
+  /* ── RESULTS SCREEN ── */
+  #screen-results {
+    min-height: 100vh;
+    background: radial-gradient(ellipse at 70% 20%, #1b3040 0%, var(--navy) 70%);
+    padding: 48px 20px;
+  }
+
+  .results-inner { max-width: 680px; margin: 0 auto; }
+
+  .results-header {
+    text-align: center;
+    margin-bottom: 36px;
+  }
+
+  .results-header .score-ring {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    border: 5px solid var(--teal-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+    flex-direction: column;
+  }
+  .score-ring .score-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 30px;
+    font-weight: 600;
+    color: var(--white);
+  }
+  .score-ring .score-total {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--grey);
+  }
+  .results-header h2 { font-size: 26px; margin-bottom: 6px; }
+  .results-header p { color: var(--grey); font-size: 14px; }
+
+  .result-breakdown {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    margin-bottom: 28px;
+  }
+
+  .result-row {
+    display: grid;
+    grid-template-columns: 36px 1fr 80px;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .result-row:last-child { border-bottom: none; }
+  .result-row .rnum {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--grey);
+    text-align: center;
+  }
+  .result-row .rq { color: var(--white); font-size: 13px; }
+  .result-row .rstatus {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    text-align: right;
+    font-weight: 600;
+  }
+  .rstatus.correct { color: var(--green-light); }
+  .rstatus.wrong { color: #e07070; }
+  .rstatus.skipped { color: var(--grey); }
+
+  .results-actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+
+  /* ── ADMIN SCREEN ── */
+  #screen-admin {
+    min-height: 100vh;
+    padding: 40px 20px;
+    background: radial-gradient(ellipse at 20% 80%, #1a1f35 0%, var(--navy) 70%);
+  }
+
+  .admin-inner { max-width: 900px; margin: 0 auto; }
+
+  .admin-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .admin-header h2 { font-size: 22px; }
+  .admin-header p { color: var(--grey); font-size: 13px; margin-top: 4px; }
+
+  .participants-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  .participants-table th {
+    background: rgba(255,255,255,0.05);
+    padding: 12px 16px;
+    text-align: left;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--grey);
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+  }
+  .participants-table td {
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--border);
+    color: var(--white);
+    vertical-align: middle;
+  }
+  .participants-table tr:hover td { background: rgba(255,255,255,0.03); }
+
+  .score-pill {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .score-high { background: rgba(45,122,90,0.25); color: var(--green-light); border: 1px solid var(--green-light); }
+  .score-mid { background: rgba(201,168,76,0.2); color: var(--gold-light); border: 1px solid var(--gold); }
+  .score-low { background: rgba(155,48,48,0.2); color: #e07070; border: 1px solid #c05050; }
+
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--grey);
+  }
+  .empty-state .icon { font-size: 48px; margin-bottom: 16px; }
+  .empty-state p { font-size: 15px; }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    backdrop-filter: blur(4px);
+  }
+  .modal-overlay.open { display: flex; }
+
+  .modal-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--gold);
+    border-radius: 16px;
+    padding: 36px;
+    max-width: 400px;
+    width: 90%;
+    text-align: center;
+    animation: fadeUp 0.3s ease;
+  }
+  .modal-box .modal-icon { font-size: 40px; margin-bottom: 14px; }
+  .modal-box h3 { font-size: 20px; margin-bottom: 8px; }
+  .modal-box p { color: var(--grey); font-size: 14px; margin-bottom: 24px; line-height: 1.5; }
+  .modal-error { color: #e07070 !important; font-size: 13px !important; margin-bottom: 8px !important; display: none; }
+  .modal-error.visible { display: block !important; }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--navy); }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 3px; }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    .quiz-header { padding: 12px 16px; }
+    .q-nav { padding: 16px 16px 0; }
+    .q-body { padding: 20px 16px 18px; }
+    .register-box { padding: 32px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     SCREEN 1 — REGISTER
+════════════════════════════════════════ -->
+<div id="screen-register" class="screen active">
+  <div class="register-box">
+    <div class="logo-line">COM106 · Introduction to Databases</div>
+    <h1>SQL Mock Quiz</h1>
+    <p>15 questions covering Single &amp; Multiple Table Queries. Enter your name to begin.</p>
+
+    <label for="student-name">Your Full Name</label>
+    <input type="text" id="student-name" placeholder="e.g. Jane Smith" autocomplete="off">
+
+    <label for="student-id">Student ID <span style="color:#555;font-size:10px;text-transform:none;letter-spacing:0">(optional)</span></label>
+    <input type="text" id="student-id" placeholder="e.g. S12345678" autocomplete="off">
+
+    <button class="btn btn-primary" onclick="startQuiz()">Start Quiz →</button>
+
+    <div style="margin-top:20px;border-top:1px solid var(--border);padding-top:16px;text-align:center">
+      <button class="btn btn-ghost" onclick="openAdmin()" style="font-size:11px;padding:8px 16px">🔐 Lecturer Admin Panel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SCREEN 2 — QUIZ
+════════════════════════════════════════ -->
+<div id="screen-quiz" class="screen">
+  <div class="quiz-header">
+    <div class="quiz-header-left">
+      <div class="course-tag">COM106 · SQL Mock Quiz</div>
+      <h2>SQL Questions</h2>
+    </div>
+    <div class="student-badge" id="student-badge">Student</div>
+  </div>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+  </div>
+
+  <div class="q-nav" id="q-nav"></div>
+
+  <div class="q-container" id="q-container"></div>
+
+  <div class="q-nav-arrows">
+    <button class="btn btn-ghost" onclick="prevQ()">← Previous</button>
+    <button class="btn btn-primary" id="next-btn" onclick="nextQ()">Next →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SCREEN 3 — RESULTS
+════════════════════════════════════════ -->
+<div id="screen-results" class="screen">
+  <div class="results-inner">
+    <div class="results-header">
+      <div class="score-ring">
+        <span class="score-num" id="res-score">0</span>
+        <span class="score-total" id="res-total">/15</span>
+      </div>
+      <h2 id="res-name">Well done!</h2>
+      <p id="res-msg"></p>
+    </div>
+    <div class="result-breakdown" id="result-breakdown"></div>
+    <div class="results-actions">
+      <button class="btn btn-ghost" onclick="reviewQuiz()">📋 Review Answers</button>
+      <button class="btn btn-primary" onclick="goHome()">Try Again</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SCREEN 4 — ADMIN
+════════════════════════════════════════ -->
+<div id="screen-admin" class="screen">
+  <div class="admin-inner">
+    <div class="admin-header">
+      <div>
+        <div class="logo-line">Lecturer View</div>
+        <h2>Participant Results</h2>
+        <p id="admin-subtitle">No participants yet.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-gold" onclick="downloadCSV()">⬇ Download CSV</button>
+        <button class="btn btn-ghost" onclick="showScreen('screen-register')">← Back</button>
+      </div>
+    </div>
+
+    <div id="admin-table-wrap">
+      <div class="empty-state">
+        <div class="icon">📭</div>
+        <p>No students have completed the quiz yet.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     MODAL — Admin Login
+════════════════════════════════════════ -->
+<div class="modal-overlay" id="admin-modal">
+  <div class="modal-box">
+    <div class="modal-icon">🔐</div>
+    <h3>Lecturer Access</h3>
+    <p>Enter the admin password to view participant results and download the CSV report.</p>
+    <label for="admin-pass" style="text-align:left;display:block">Password</label>
+    <input type="text" id="admin-pass" placeholder='Type "lecturer"' autocomplete="off" onkeydown="if(event.key==='Enter')checkAdmin()">
+    <p class="modal-error" id="admin-error">Incorrect password. Please try again.</p>
+    <div style="display:flex;gap:10px;margin-top:8px">
+      <button class="btn btn-ghost" style="flex:1" onclick="closeAdminModal()">Cancel</button>
+      <button class="btn btn-primary" style="flex:1" onclick="checkAdmin()">Unlock</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     MODAL — Answer Lock
+════════════════════════════════════════ -->
+<div class="modal-overlay" id="lock-modal">
+  <div class="modal-box">
+    <div class="modal-icon">🔒</div>
+    <h3>Answers Locked</h3>
+    <p>Answers are only revealed after the lecturer has approved. Enter the approval code to unlock.</p>
+    <label for="lock-pass" style="text-align:left;display:block">Approval Code</label>
+    <input type="text" id="lock-pass" placeholder='Type "approved"' autocomplete="off" onkeydown="if(event.key==='Enter')checkLock()">
+    <p class="modal-error" id="lock-error">Incorrect code.</p>
+    <div style="display:flex;gap:10px;margin-top:8px">
+      <button class="btn btn-ghost" style="flex:1" onclick="closeLockModal()">Cancel</button>
+      <button class="btn btn-primary" style="flex:1" onclick="checkLock()">Unlock Answers</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════
+   DATA
+══════════════════════════════ */
+const questions = [
+  {
+    id: 1, category: "Single Table",
+    question: "Write an SQL query to retrieve the names and salaries of all employees on the 3rd floor.",
+    answer: "SELECT ename, salary\nFROM EMPLOYEE\nWHERE floor = 3;",
+    hint: "Think about which attributes go in SELECT, and what condition filters the floor number."
+  },
+  {
+    id: 2, category: "Single Table",
+    question: "Write an SQL query to find the employee numbers of all employees who work on project 216 in the role of 'Manager'.",
+    answer: "SELECT enum\nFROM WORKS_ON\nWHERE pnum = 216\nAND role = 'Manager';",
+    hint: "You need two conditions in the WHERE clause, joined with AND."
+  },
+  {
+    id: 3, category: "Single Table",
+    question: "Write an SQL query to list all employee names in descending alphabetical order.",
+    answer: "SELECT ename\nFROM EMPLOYEE\nORDER BY ename DESC;",
+    hint: "Use ORDER BY with the DESC keyword for reverse alphabetical order."
+  },
+  {
+    id: 4, category: "Single Table",
+    question: "Write an SQL query to find the total salary of all employees on the 2nd floor.",
+    answer: "SELECT SUM(salary)\nFROM EMPLOYEE\nWHERE floor = 2;",
+    hint: "Use an aggregate function that adds up numeric values — filter on floor = 2 in WHERE."
+  },
+  {
+    id: 5, category: "Single Table",
+    question: "Write an SQL query to retrieve a list of all distinct roles from the WORKS_ON table.",
+    answer: "SELECT DISTINCT role\nFROM WORKS_ON;",
+    hint: "Use a special predicate in the SELECT clause to eliminate duplicate rows."
+  },
+  {
+    id: 6, category: "Single Table",
+    question: "Write an SQL query to get all details of projects with a pnum between 121 and 227, excluding those led by 'Dench' or 'Shearer'.",
+    answer: "SELECT *\nFROM PROJECT\nWHERE pnum BETWEEN 121 AND 227\nAND leader NOT IN ('Dench', 'Shearer');",
+    hint: "Combine the BETWEEN operator with NOT IN to exclude specific leaders."
+  },
+  {
+    id: 7, category: "Single Table",
+    question: "Write an SQL query to return the floors that have more than one employee working on them.",
+    answer: "SELECT floor\nFROM EMPLOYEE\nGROUP BY floor\nHAVING COUNT(*) > 1;",
+    hint: "GROUP BY the floor attribute and use a HAVING clause with COUNT to filter groups."
+  },
+  {
+    id: 8, category: "Single Table",
+    question: "Write an SQL query to return the number of employees assigned to each project, grouped by project number.",
+    answer: "SELECT pnum, COUNT(enum)\nFROM WORKS_ON\nGROUP BY pnum;",
+    hint: "Group the WORKS_ON table by pnum and use COUNT on the employee numbers."
+  },
+  {
+    id: 9, category: "Multiple Table",
+    question: "Write a Mark 1 JOIN query to get the names of employees and the project names they work on.",
+    answer: "SELECT ename, pname\nFROM EMPLOYEE, WORKS_ON, PROJECT\nWHERE EMPLOYEE.enum = WORKS_ON.enum\nAND WORKS_ON.pnum = PROJECT.pnum;",
+    hint: "List all three tables in FROM and add the PK/FK join conditions in WHERE."
+  },
+  {
+    id: 10, category: "Multiple Table",
+    question: "Write a Mark 2 (INNER JOIN) query to find the names and salaries of employees who work on project 135.",
+    answer: "SELECT ename, salary\nFROM EMPLOYEE INNER JOIN WORKS_ON\nON EMPLOYEE.enum = WORKS_ON.enum\nWHERE pnum = 135;",
+    hint: "Use INNER JOIN ... ON syntax rather than putting the join condition in WHERE."
+  },
+  {
+    id: 11, category: "Multiple Table",
+    question: "Write a query using all three tables to get the names of employees who work on the 'IT' project.",
+    answer: "SELECT ename\nFROM EMPLOYEE, WORKS_ON, PROJECT\nWHERE EMPLOYEE.enum = WORKS_ON.enum\nAND WORKS_ON.pnum = PROJECT.pnum\nAND pname = 'IT';",
+    hint: "Join all three tables, then add a filter on the project name."
+  },
+  {
+    id: 12, category: "Multiple Table",
+    question: "Write a nested query to get the names of employees who have worked in the role of 'Manager'.",
+    answer: "SELECT ename\nFROM EMPLOYEE\nWHERE enum IN\n  (SELECT enum\n   FROM WORKS_ON\n   WHERE role = 'Manager');",
+    hint: "The subquery returns a list of enum values — use IN to connect the outer query to the subquery."
+  },
+  {
+    id: 13, category: "Multiple Table",
+    question: "Write a nested query with negation to get the full details of employees who do NOT work on project 216.",
+    answer: "SELECT *\nFROM EMPLOYEE\nWHERE enum NOT IN\n  (SELECT enum\n   FROM WORKS_ON\n   WHERE pnum = 216);",
+    hint: "Use NOT IN with a subquery that returns enum values for employees on project 216."
+  },
+  {
+    id: 14, category: "Multiple Table",
+    question: "Write a self join query to find all pairs of employees working on the same project (no self-pairings or duplicate pairs).",
+    answer: "SELECT WORKS_ON.enum, TEMP.enum\nFROM WORKS_ON, WORKS_ON AS TEMP\nWHERE WORKS_ON.pnum = TEMP.pnum\nAND WORKS_ON.enum < TEMP.enum;",
+    hint: "Alias one copy of WORKS_ON as TEMP, join on pnum, and use < on enum to prevent duplicates."
+  },
+  {
+    id: 15, category: "Multiple Table",
+    question: "Write an SQL statement to create a view called HIGH_EARNERS containing the employee number and name of all employees earning more than £20,000.",
+    answer: "CREATE VIEW HIGH_EARNERS (employee_no, name)\nAS SELECT enum, ename\nFROM EMPLOYEE\nWHERE salary > 20000;",
+    hint: "Use CREATE VIEW with a renamed attribute list, then a SELECT...WHERE to define its content."
+  }
+];
+
+/* ══════════════════════════════
+   STATE
+══════════════════════════════ */
+let currentStudent = { name: '', id: '' };
+let currentQ = 0;
+let answers = {};     // { qIndex: textarea value }
+let marks = {};       // { qIndex: 'correct' | 'wrong' | null }
+let answersUnlocked = false;
+let participants = JSON.parse(localStorage.getItem('sql_quiz_participants') || '[]');
+
+/* ══════════════════════════════
+   NAVIGATION
+══════════════════════════════ */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+/* ══════════════════════════════
+   REGISTER
+══════════════════════════════ */
+function startQuiz() {
+  const name = document.getElementById('student-name').value.trim();
+  if (!name) {
+    document.getElementById('student-name').style.borderColor = '#e07070';
+    return;
+  }
+  document.getElementById('student-name').style.borderColor = '';
+  currentStudent.name = name;
+  currentStudent.id = document.getElementById('student-id').value.trim() || '—';
+  currentQ = 0;
+  answers = {};
+  marks = {};
+  document.getElementById('student-badge').textContent = name;
+  buildNav();
+  renderQ(0);
+  showScreen('screen-quiz');
+}
+
+/* ══════════════════════════════
+   QUIZ
+══════════════════════════════ */
+function buildNav() {
+  const nav = document.getElementById('q-nav');
+  nav.innerHTML = '';
+  questions.forEach((q, i) => {
+    const d = document.createElement('div');
+    d.className = 'q-dot' + (i === 0 ? ' active' : '');
+    d.id = `dot-${i}`;
+    d.textContent = i + 1;
+    d.onclick = () => goToQ(i);
+    nav.appendChild(d);
+  });
+}
+
+function renderQ(idx) {
+  const q = questions[idx];
+  const container = document.getElementById('q-container');
+  const headerClass = q.category === 'Single Table' ? 'single' : 'multiple';
+  const savedAnswer = answers[idx] || '';
+  const markVal = marks[idx] || null;
+
+  container.innerHTML = `
+    <div class="q-card" id="qcard-${idx}">
+      <div class="q-card-header ${headerClass}">
+        <span class="q-category">${q.category} Query</span>
+        <span class="q-number">Q${q.id} of ${questions.length}</span>
+      </div>
+      <div class="q-body">
+        <p class="q-text">${q.question}</p>
+
+        <div class="q-answer-area">
+          <label>Your SQL Answer</label>
+          <textarea id="ta-${idx}" placeholder="Write your SQL query here..." onchange="saveAnswer(${idx})">${savedAnswer}</textarea>
+        </div>
+
+        <div class="q-actions">
+          <button class="btn btn-ghost" style="font-size:12px;padding:9px 18px" onclick="toggleHint(${idx})">💡 Hint</button>
+          <button class="btn" style="font-size:12px;padding:9px 18px;background:var(--teal);color:#fff" onclick="revealAnswer(${idx})">
+            ${answersUnlocked ? '🔓 Show Answer' : '🔒 Show Answer'}
+          </button>
+        </div>
+
+        <div class="hint-box" id="hint-${idx}">
+          <div class="hint-label">Hint</div>
+          <p>${q.hint}</p>
+        </div>
+
+        <div class="answer-box" id="answer-${idx}">
+          <div class="answer-label">✓ Model Answer</div>
+          <pre>${q.answer}</pre>
+        </div>
+
+        <div class="mark-row">
+          <span>Self-mark:</span>
+          <button class="mark-btn mark-correct ${markVal === 'correct' ? 'selected' : ''}" onclick="setMark(${idx},'correct')">✓ Correct</button>
+          <button class="mark-btn mark-wrong ${markVal === 'wrong' ? 'selected' : ''}" onclick="setMark(${idx},'wrong')">✗ Incorrect</button>
+        </div>
+      </div>
+    </div>`;
+
+  updateProgress(idx);
+  updateDots(idx);
+  updateNextBtn(idx);
+}
+
+function saveAnswer(idx) {
+  const ta = document.getElementById(`ta-${idx}`);
+  if (ta) answers[idx] = ta.value;
+}
+
+function toggleHint(idx) {
+  const box = document.getElementById(`hint-${idx}`);
+  box.classList.toggle('visible');
+}
+
+function revealAnswer(idx) {
+  if (!answersUnlocked) {
+    openLockModal();
+    return;
+  }
+  document.getElementById(`answer-${idx}`).classList.add('visible');
+}
+
+function setMark(idx, val) {
+  saveAnswer(idx);
+  marks[idx] = val;
+  renderQ(idx);
+}
+
+function goToQ(idx) {
+  saveAnswer(currentQ);
+  currentQ = idx;
+  renderQ(idx);
+  document.getElementById('q-container').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function prevQ() {
+  if (currentQ > 0) goToQ(currentQ - 1);
+}
+
+function nextQ() {
+  saveAnswer(currentQ);
+  if (currentQ < questions.length - 1) {
+    goToQ(currentQ + 1);
+  } else {
+    finishQuiz();
+  }
+}
+
+function updateDots(active) {
+  questions.forEach((_, i) => {
+    const d = document.getElementById(`dot-${i}`);
+    if (!d) return;
+    d.className = 'q-dot';
+    if (marks[i]) d.classList.add('answered');
+    if (i === active) d.classList.add('active');
+  });
+}
+
+function updateProgress(idx) {
+  const pct = ((idx + 1) / questions.length) * 100;
+  document.getElementById('progress-fill').style.width = pct + '%';
+}
+
+function updateNextBtn(idx) {
+  const btn = document.getElementById('next-btn');
+  if (idx === questions.length - 1) {
+    btn.textContent = 'Finish Quiz ✓';
+    btn.className = 'btn btn-green';
+  } else {
+    btn.textContent = 'Next →';
+    btn.className = 'btn btn-primary';
+  }
+}
+
+/* ══════════════════════════════
+   FINISH / RESULTS
+══════════════════════════════ */
+function finishQuiz() {
+  saveAnswer(currentQ);
+
+  const correct = Object.values(marks).filter(v => v === 'correct').length;
+  const wrong = Object.values(marks).filter(v => v === 'wrong').length;
+  const skipped = questions.length - correct - wrong;
+  const score = correct;
+
+  // Save participant
+  const entry = {
+    name: currentStudent.name,
+    studentId: currentStudent.id,
+    score,
+    correct,
+    wrong,
+    skipped,
+    total: questions.length,
+    pct: Math.round((score / questions.length) * 100),
+    timestamp: new Date().toLocaleString('en-GB')
+  };
+  participants.push(entry);
+  localStorage.setItem('sql_quiz_participants', JSON.stringify(participants));
+
+  // Build results screen
+  document.getElementById('res-score').textContent = score;
+  document.getElementById('res-total').textContent = `/${questions.length}`;
+  document.getElementById('res-name').textContent = `${currentStudent.name} — ${entry.pct}%`;
+  const msg = entry.pct >= 80 ? 'Excellent work! Strong SQL understanding.' :
+              entry.pct >= 60 ? 'Good effort. Review the questions you missed.' :
+              'Keep practising — revisit the lecture slides and try again.';
+  document.getElementById('res-msg').textContent = msg;
+
+  const bd = document.getElementById('result-breakdown');
+  bd.innerHTML = questions.map((q, i) => {
+    const st = marks[i] || 'skipped';
+    return `<div class="result-row">
+      <div class="rnum">${q.id}</div>
+      <div class="rq">${q.question.length > 70 ? q.question.slice(0,70)+'…' : q.question}</div>
+      <div class="rstatus ${st === 'correct' ? 'correct' : st === 'wrong' ? 'wrong' : 'skipped'}">
+        ${st === 'correct' ? '✓ Correct' : st === 'wrong' ? '✗ Wrong' : '— Skipped'}
+      </div>
+    </div>`;
+  }).join('');
+
+  showScreen('screen-results');
+}
+
+function reviewQuiz() {
+  currentQ = 0;
+  renderQ(0);
+  showScreen('screen-quiz');
+}
+
+function goHome() {
+  document.getElementById('student-name').value = '';
+  document.getElementById('student-id').value = '';
+  showScreen('screen-register');
+}
+
+/* ══════════════════════════════
+   ADMIN
+══════════════════════════════ */
+function openAdmin() {
+  document.getElementById('admin-modal').classList.add('open');
+  document.getElementById('admin-pass').value = '';
+  document.getElementById('admin-error').classList.remove('visible');
+  setTimeout(() => document.getElementById('admin-pass').focus(), 100);
+}
+
+function closeAdminModal() {
+  document.getElementById('admin-modal').classList.remove('open');
+}
+
+function checkAdmin() {
+  const val = document.getElementById('admin-pass').value.trim().toLowerCase();
+  if (val === 'lecturer') {
+    closeAdminModal();
+    renderAdminTable();
+    showScreen('screen-admin');
+  } else {
+    document.getElementById('admin-error').classList.add('visible');
+  }
+}
+
+function renderAdminTable() {
+  participants = JSON.parse(localStorage.getItem('sql_quiz_participants') || '[]');
+  const wrap = document.getElementById('admin-table-wrap');
+  const sub = document.getElementById('admin-subtitle');
+
+  if (participants.length === 0) {
+    sub.textContent = 'No participants yet.';
+    wrap.innerHTML = `<div class="empty-state"><div class="icon">📭</div><p>No students have completed the quiz yet.</p></div>`;
+    return;
+  }
+
+  sub.textContent = `${participants.length} participant${participants.length !== 1 ? 's' : ''} completed the quiz.`;
+  wrap.innerHTML = `
+    <table class="participants-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Student Name</th>
+          <th>Student ID</th>
+          <th>Score</th>
+          <th>%</th>
+          <th>Correct</th>
+          <th>Wrong</th>
+          <th>Skipped</th>
+          <th>Submitted</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${participants.map((p, i) => {
+          const cls = p.pct >= 70 ? 'score-high' : p.pct >= 50 ? 'score-mid' : 'score-low';
+          return `<tr>
+            <td style="color:var(--grey);font-family:'IBM Plex Mono',monospace;font-size:12px">${i+1}</td>
+            <td><strong>${p.name}</strong></td>
+            <td style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--grey)">${p.studentId}</td>
+            <td><span class="score-pill ${cls}">${p.score}/${p.total}</span></td>
+            <td style="font-family:'IBM Plex Mono',monospace;font-size:13px">${p.pct}%</td>
+            <td style="color:var(--green-light);font-family:'IBM Plex Mono',monospace">${p.correct}</td>
+            <td style="color:#e07070;font-family:'IBM Plex Mono',monospace">${p.wrong}</td>
+            <td style="color:var(--grey);font-family:'IBM Plex Mono',monospace">${p.skipped}</td>
+            <td style="font-size:12px;color:var(--grey)">${p.timestamp}</td>
+          </tr>`;
+        }).join('')}
+      </tbody>
+    </table>`;
+}
+
+function downloadCSV() {
+  if (participants.length === 0) {
+    alert('No participant data to download yet.');
+    return;
+  }
+  const headers = ['#','Name','Student ID','Score','Percentage','Correct','Wrong','Skipped','Total Questions','Submitted'];
+  const rows = participants.map((p, i) => [
+    i+1, `"${p.name}"`, `"${p.studentId}"`, p.score, p.pct + '%',
+    p.correct, p.wrong, p.skipped, p.total, `"${p.timestamp}"`
+  ]);
+  const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `COM106_SQL_Quiz_Results_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+/* ══════════════════════════════
+   ANSWER LOCK MODAL
+══════════════════════════════ */
+function openLockModal() {
+  document.getElementById('lock-modal').classList.add('open');
+  document.getElementById('lock-pass').value = '';
+  document.getElementById('lock-error').classList.remove('visible');
+  setTimeout(() => document.getElementById('lock-pass').focus(), 100);
+}
+
+function closeLockModal() {
+  document.getElementById('lock-modal').classList.remove('open');
+}
+
+function checkLock() {
+  const val = document.getElementById('lock-pass').value.trim().toLowerCase();
+  if (val === 'approved') {
+    answersUnlocked = true;
+    closeLockModal();
+    renderQ(currentQ);
+  } else {
+    document.getElementById('lock-error').classList.add('visible');
+  }
+}
+
+/* Close modals on overlay click */
+document.getElementById('admin-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeAdminModal();
+});
+document.getElementById('lock-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeLockModal();
+});
+</script>
+</body>
+</html>
